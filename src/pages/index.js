@@ -51,6 +51,7 @@ export default function Home() {
                               <h2>{c.changesRequired === 0 ? "Kein Mal" : `${c.changesRequired}x`} umsteigen</h2>
                               <h2>Auf Gleis {c.parts[0].stops[0].platform}</h2>
                               <h2>Mit: {c.parts.map((e) => e.vehicle).join(", ")}</h2>
+                              <h2>Ankunft um {cleanTime(c.actualEndTime)}</h2>
                           </div>
                       ))
                     : null}
