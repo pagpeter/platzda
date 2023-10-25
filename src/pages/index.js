@@ -31,14 +31,14 @@ export default function Home() {
     return (
         <main className={`flex min-h-screen flex-col items-center justify-between `}>
             <div className={`m-14 bg-blue-900 p-14 rounded `}>
-                <span className={`text-3xl`}>I am in</span>
+                <span className={`text-3xl`}>📌 Ich bin in</span>
                 <AutocompleteComponent value={from} onChange={setFrom} auto={autocomplete} />
-                <span className={`text-3xl`}>and travelling to</span>
+                <span className={`text-3xl`}>und will nach 🎯</span>
                 <AutocompleteComponent value={to} onChange={setTo} auto={autocomplete} />
 
                 {from.id && to.id ? (
                     <button className={`p-3 m-3 bg-red-600 shadow-xl rounded`} onClick={findConnections}>
-                        Find connection
+                        Verbindung finden 🚝
                     </button>
                 ) : null}
             </div>
@@ -50,7 +50,7 @@ export default function Home() {
                               <h1 className={`text-xl`}>Um {cleanTime(c.startTime)} Uhr</h1>
                               <h2>{c.changesRequired === 0 ? "Kein Mal" : `${c.changesRequired}x`} umsteigen</h2>
                               <h2>Auf Gleis {c.parts[0].stops[0].platform}</h2>
-                              <h2>Mit dem {c.parts[0].vehicle}</h2>
+                              <h2>Mit: {c.parts.map((e) => e.vehicle).join(", ")}</h2>
                           </div>
                       ))
                     : null}
