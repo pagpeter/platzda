@@ -31,13 +31,16 @@ class Search {
     }
 
     async connections(from, to, when) {
-        if (!from?.id || !to?.id || !when) throw new Error("Missing from, to or when");
+        if (from?.id) from = from.id;
+        if (to?.id) to = to.id;
+
+        if (!from || !to || !when) throw new Error("Missing from, to or when");
         if (typeof when !== "number") throw new Error(`"when" needs to be a unix number`);
 
         const body = {
             anfrageZeitpunkt: utils.formatTime(when),
-            abfahrtsHalt: from.id,
-            ankunftsHalt: to.id,
+            abfahrtsHalt: from,
+            ankunftsHalt: to,
             ankunftSuche: "ABFAHRT",
             klasse: "KLASSE_2",
             produktgattungen: this.vehicels,
@@ -78,6 +81,7 @@ class Search {
         });
 
         if (![200, 201].includes(r.status)) {
+            console.log(body);
             console.log("ERROR:", r.status, await r.text());
             return { results: [], meta: {}, error: "Status not 200!" };
         }
@@ -86,7 +90,7 @@ class Search {
 
         return {
             results: b.verbindungen.map((r) => {
-                return {
+                const res = {
                     from: from,
                     to: to,
                     changesRequired: r.umstiegsAnzahl,
@@ -96,20 +100,28 @@ class Search {
                             id: v.journeyId,
                             vehicle: v.verkehrsmittel.mittelText,
                             stops: v.halte.map((s) => {
+                                const t =
+                                    utils.parseUnix(s.abfahrtsZeitpunkt) || utils.parseUnix(s.ezAnkunftsZeitpunkt);
                                 return {
                                     id: s.id,
                                     name: s.name,
-                                    time:
-                                        utils.parseUnix(s.abfahrtsZeitpunkt) || utils.parseUnix(s.ezAnkunftsZeitpunkt),
+                                    time: t,
                                     actualTime:
                                         utils.parseUnix(s.ezAbfahrtsZeitpunkt) ||
-                                        utils.parseUnix(s.ezAnkunftsZeitpunkt),
+                                        utils.parseUnix(s.ezAnkunftsZeitpunkt) ||
+                                        t, // In the rare case that there is no delay!
                                     platform: s.gleis,
                                 };
                             }),
                         };
                     }),
                 };
+
+                res.startTime = res.parts[0].stops[0].time;
+                res.actualStartTime = res.parts[0].stops[0].actualTime;
+                res.endTime = res.parts.at(-1).stops.at(-1).time;
+                res.actualEndTime = res.parts.at(-1).stops.at(-1).actualTime;
+                return res;
             }),
             meta: b.verbindungReference,
         };

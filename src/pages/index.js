@@ -1,49 +1,58 @@
 import { useState } from "react";
 import AutocompleteComponent from "./components/autocomplete";
+import utils from "../api-src/utils";
 
-// const [to, setTo] = useState("");
+const cleanTime = (unix) => utils.formatTime(unix).split("T")[1].replace(/:00$/, "");
+
 const autocompleteCache = {};
 
 export default function Home() {
-    const [from, setFrom] = useState("");
-    const [to, setTo] = useState("");
-    const [stations, setStations] = useState([]);
+    const [from, setFrom] = useState({ name: "" });
+    const [to, setTo] = useState({ name: "" });
+    const [connections, setConnections] = useState({});
 
     const autocomplete = async (q) => {
-        if (q.length < 3) return setStations([]);
-        if (q in autocompleteCache) return setStations(autocompleteCache[q]);
-        console.log(q, "not cached, requesting");
+        setConnections({});
+        if (q.length < 3) return [];
+        if (q in autocompleteCache) return autocompleteCache[q];
         const res = await fetch(`/api/autocomplete?q=${q}`);
         const r = await res.json();
         autocompleteCache[q] = r.result;
-        console.log(q, autocompleteCache);
-        setStations(r.result);
+        return r.result;
     };
 
-    let completeTimeout;
-    const handleFrom = async (e) => {
-        setFrom(e.target.value);
-        clearTimeout(completeTimeout);
-        completeTimeout = setTimeout(() => autocomplete(e.target.value), 200);
+    const findConnections = async () => {
+        if (!from.id || !to.id) return console.log("No to/from!");
+        const res = await fetch(`/api/connections?from=${from.id}&to=${to.id}`);
+        const r = await res.json();
+        setConnections(r);
     };
-    const handleTo = async (e) => {
-        setTo(e.target.value);
-        clearTimeout(completeTimeout);
-        completeTimeout = setTimeout(() => autocomplete(e.target.value), 200);
-    };
+
     return (
-        <main className={`flex min-h-screen flex-col items-center justify-between p-24`}>
-            <div className={`m-10 bg-blue-900 p-5 rounded-xl`}>
-                <span>I am travelling from</span>
-                <AutocompleteComponent />
-                {/* <input value={from} onChange={handleFrom} className={`text-black m-2`}></input> */}
-                <span>to</span>
-                <input value={to} onChange={handleTo} className={`text-black m-2`}></input>
+        <main className={`flex min-h-screen flex-col items-center justify-between `}>
+            <div className={`m-14 bg-blue-900 p-14 rounded `}>
+                <span className={`text-3xl`}>I am in</span>
+                <AutocompleteComponent value={from} onChange={setFrom} auto={autocomplete} />
+                <span className={`text-3xl`}>and travelling to</span>
+                <AutocompleteComponent value={to} onChange={setTo} auto={autocomplete} />
+
+                {from.id && to.id ? (
+                    <button className={`p-3 m-3 bg-red-600 shadow-xl rounded`} onClick={findConnections}>
+                        Find connection
+                    </button>
+                ) : null}
             </div>
-            <div>
-                {stations.map((s) => (
-                    <p>{s.name}</p>
-                ))}
+
+            <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4`}>
+                {connections?.results?.length
+                    ? connections.results.map((c) => (
+                          <div className={`bg-green-800 hover:bg-green-700 p-5 m-5 rounded shadow-xl`}>
+                              <h1 className={`text-xl`}>Um {cleanTime(c.startTime)} Uhr</h1>
+                              <h2>{c.changesRequired === 0 ? "Kein Mal" : `${c.changesRequired}x`} umsteigen</h2>
+                              <h2>Auf Gleis {c.parts[0].stops[0].platform}</h2>
+                          </div>
+                      ))
+                    : null}
             </div>
         </main>
     );
