@@ -46,10 +46,11 @@ export default function Home() {
             <div className={`grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4`}>
                 {connections?.results?.length
                     ? connections.results.map((c) => (
-                          <div className={`bg-green-800 hover:bg-green-700 p-5 m-5 rounded shadow-xl`}>
+                          <div className={`bg-green-800 hover:bg-green-700 p-5 m-5 rounded shadow-xl`} key={c.id}>
                               <h1 className={`text-xl`}>Um {cleanTime(c.startTime)} Uhr</h1>
                               <h2>{c.changesRequired === 0 ? "Kein Mal" : `${c.changesRequired}x`} umsteigen</h2>
                               <h2>Auf Gleis {c.parts[0].stops[0].platform}</h2>
+                              <h2>Mit dem {c.parts[0].vehicle}</h2>
                           </div>
                       ))
                     : null}

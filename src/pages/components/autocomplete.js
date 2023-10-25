@@ -14,8 +14,8 @@ function Autocomplete({ auto, onChange, value }) {
         <div>
             <input
                 onChange={handler}
-                value={value.name}
-                className={`${value.id ? "text-white" : "text-gray-300"} m-2 bg-blue-800 shadow-xl rounded-xl p-2`}
+                value={value?.name}
+                className={`${value?.id ? "text-white" : "text-gray-300"} m-2 bg-blue-800 shadow-xl rounded-xl p-2`}
             ></input>
             <div className={``}>
                 {results.map((e) => (
