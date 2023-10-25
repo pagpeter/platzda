@@ -87,7 +87,6 @@ class Search {
         }
 
         const b = await r.json();
-
         return {
             results: b.verbindungen.map((r) => {
                 const res = {
@@ -100,16 +99,12 @@ class Search {
                             id: v.journeyId,
                             vehicle: v.verkehrsmittel.mittelText,
                             stops: v.halte.map((s) => {
-                                const t =
-                                    utils.parseUnix(s.abfahrtsZeitpunkt) || utils.parseUnix(s.ezAnkunftsZeitpunkt);
+                                const t = s.abfahrtsZeitpunkt || s.ankunftsZeitpunkt;
                                 return {
                                     id: s.id,
                                     name: s.name,
-                                    time: t,
-                                    actualTime:
-                                        utils.parseUnix(s.ezAbfahrtsZeitpunkt) ||
-                                        utils.parseUnix(s.ezAnkunftsZeitpunkt) ||
-                                        t, // In the rare case that there is no delay!
+                                    time: utils.parseUnix(t),
+                                    actualTime: utils.parseUnix(s.ezAbfahrtsZeitpunkt || s.ezAnkunftsZeitpunkt || t),
                                     platform: s.gleis,
                                 };
                             }),
