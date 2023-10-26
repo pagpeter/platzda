@@ -1,4 +1,4 @@
-const Search = require("../../api-src/search/index").default;
+import Search from "../../api-src/search/index";
 const s = new Search();
 
 export default async function handler(req, res) {

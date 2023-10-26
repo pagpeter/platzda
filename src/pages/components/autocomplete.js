@@ -1,6 +1,7 @@
 import { useState } from "react";
+import utils from "../../api-src/utils";
 
-function Autocomplete({ auto, onChange, value }) {
+function Autocomplete({ auto, onChange, value, placeholder }) {
     const [results, setResults] = useState([]);
 
     const handler = async (e) => {
@@ -15,7 +16,10 @@ function Autocomplete({ auto, onChange, value }) {
             <input
                 onChange={handler}
                 value={value?.name}
-                className={`${value?.id ? "text-white" : "text-gray-300"} m-2 bg-blue-800 shadow-xl rounded-xl p-2`}
+                placeholder={placeholder}
+                className={`${
+                    value?.id ? "text-white" : "text-gray-300"
+                } m-2 bg-blue-800 shadow-xl rounded p-2 lg:w-3/6 w-5/6 `}
             ></input>
             <div className={``}>
                 {results.map((e) => (

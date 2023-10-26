@@ -1,5 +1,4 @@
 const uuid = require("uuid");
-
 export default {
     uuid: () => uuid.v4(),
     isUpper: (i) => i === i.toUpperCase(),
@@ -13,7 +12,7 @@ export default {
         const minutes = ("0" + date.getMinutes()).slice(-2);
         const seconds = ("0" + date.getSeconds()).slice(-2);
         const formattedDate = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-
         return formattedDate;
     },
+    choice: (i) => i[Math.floor(Math.random() * i.length)],
 };

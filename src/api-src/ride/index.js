@@ -1,5 +1,5 @@
-const utils = require("../utils");
-const parseNuxt = require("./parseNuxt");
+import utils from "../utils";
+import parseNuxt from "./parseNuxt";
 
 export default class Ride {
     constructor(connection) {

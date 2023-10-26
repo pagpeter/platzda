@@ -1,4 +1,4 @@
-const utils = require("../utils").default;
+import utils from "../utils";
 
 class Search {
     constructor() {
@@ -112,6 +112,7 @@ class Search {
                     }),
                 };
 
+                res.parts = res.parts.filter((e) => e.id);
                 res.startTime = res.parts[0].stops[0].time;
                 res.actualStartTime = res.parts[0].stops[0].actualTime;
                 res.endTime = res.parts.at(-1).stops.at(-1).time;

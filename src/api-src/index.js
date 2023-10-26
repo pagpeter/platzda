@@ -1,5 +1,5 @@
-const Search = require("./search");
-const Ride = require("./ride");
+import Search from "./search";
+import Ride from "./ride";
 
 const main = async () => {
     const s = new Search();
