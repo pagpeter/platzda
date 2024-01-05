@@ -25,7 +25,6 @@ export default function Home() {
             headers: { "content-type": "application/json" },
         });
         const j = await r.json();
-        console.log(j);
         rideDataCache[id] = j;
         return j;
     };
@@ -80,11 +79,7 @@ export default function Home() {
             </div>
             <div className={`p-14 rounded w-5/6 mx-auto`}>
                 {chosenConnection.id ? (
-                    <DetailedConnection
-                        c={chosenConnection}
-                        getRideData={getRideData}
-                        back={() => choseConnection({})}
-                    />
+                    <DetailedConnection c={chosenConnection} onClick={getRideData} back={() => choseConnection({})} />
                 ) : null}
             </div>
         </main>
