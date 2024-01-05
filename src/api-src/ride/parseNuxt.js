@@ -1,23 +1,37 @@
-export default (arr) => {
-    const res = [];
+const removeFromArr = (arr, removeIndex) => {
+    arr.splice(removeIndex, 1);
+};
 
-    for (let i = 0; i < arr.length; i++) {
-        const p = arr[i];
-        if (typeof p === "object" && p && p.length === undefined) {
-            // console.log(i, p);
-            const tmp = {};
-            Object.entries(p).forEach(([k, v]) => (tmp[k] = arr[v]));
-            res.push(tmp);
-        } else {
-            // console.log(i, p);
-        }
+const getData = (data, pos, handled) => {
+    const out = data[pos];
+    handled.push(pos);
+    if (!out) return out;
+    if (typeof out !== "object") return out;
+    if (out?.length /* Array */) return out.map((d) => getData(data, d, handled));
+    else {
+        let tmp = {};
+        Object.entries(out).forEach(([key, value]) => {
+            tmp[key] = getData(data, value, handled);
+        });
+        return tmp;
     }
-    // console.log(res);
-    // return res;
+};
 
-    const parsed = {
-        wagen: res.find((r) => "wagentyp" in r),
-    };
+export default (data) => {
+    const output = {};
+    let handled = [];
+    for (let i = 0; i < data.length; i++) {
+        if (i === 0 || !data[i] || handled.includes(i)) continue;
+        console.log(`[${i}] -> ${JSON.stringify(data[i])}`);
+        const current = data[i];
+        if (typeof current !== "object") continue;
 
-    console.log(parsed);
+        Object.entries(current).forEach(([field, pos]) => {
+            output[field] = getData(data, pos, handled);
+            console.log(output[field]);
+        });
+    }
+
+    return output;
+    console.log(JSON.stringify(output, null, " "));
 };

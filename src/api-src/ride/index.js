@@ -1,10 +1,30 @@
 import utils from "../utils";
 import parseNuxt from "./parseNuxt";
 
+const parseCarts = (data) => {
+    const out = {};
+    data.data.parsedDataAndZugfahrt.zugfahrt.zugteile.forEach((t) => {
+        t.wagen.forEach((wagen) => {
+            let available = 0;
+            try {
+                available = wagen?.plaetze?.filter((p) => p.status !== 0)?.length;
+            } catch {}
+            out[wagen.nummer] = {
+                type: wagen.wagentyp,
+                availableSeats: available,
+                totalSeats: wagen?.plaetze?.length,
+            };
+        });
+    });
+    out.url = `https://www.bahn.de/web/api/gsd${data.path}`;
+    // console.log(data);
+    return out;
+};
+
 export default class Ride {
     constructor(connection) {
         this.conn = connection;
-        console.log("new ride! :", this.conn);
+        console.log("new ride! :", this.conn.from, "-", this.conn.to);
     }
     async getSeats(part = 0) {
         const c = this.conn.parts[part];
@@ -15,22 +35,23 @@ export default class Ride {
 
         const data = {
             displayinformation: {
-                zugbezeichnung: c.vehicle,
-                abfahrtsbahnhof: this.conn.from.name,
-                ankunftsbahnhof: this.conn.to.name,
+                zugbezeichnung: c.vehicle.replace(/ /g, "+"),
+                abfahrtsbahnhof: c.stops.at(0).name.replace(/ /g, "+"),
+                ankunftsbahnhof: c.stops.at(-1).name.replace(/ /g, "+"),
             },
             buchungskontext: {
                 quellSystem: "SIMA",
                 buchungsKontextDaten: {
                     zugnummer: zn,
                     zugfahrtKey: `EPA#${zn}_${start.split("T")[0]}`,
-                    abfahrtHalt: { locationId: this.conn.from.extId, abfahrtZeit: start },
-                    ankunftHalt: { locationId: this.conn.to.extId, ankunftZeit: end },
+                    abfahrtHalt: { locationId: c.stops.at(0).id.match(/L=(.+?)@/)[1], abfahrtZeit: start },
+                    ankunftHalt: { locationId: c.stops.at(-1).id.match(/L=(.+?)@/)[1], ankunftZeit: end },
                     servicekategorieCode: "KLASSE_2",
                     serviceKategorie: "SITZPLATZ_KLASSE_2",
                     anzahlReisende: 1,
                     inventarsystem: "EPA",
                     inklusiveLastMinuteReservierung: false,
+                    gruppenReservierung: false,
                     kombinationsId: "",
                 },
             },
@@ -39,9 +60,15 @@ export default class Ride {
             theme: "web",
         };
 
-        const r = await fetch(
-            `https://www.bahn.de/web/api/gsd/gsd_v3/?data=${encodeURIComponent(JSON.stringify(data))}`,
-            {
+        // console.log(JSON.stringify(data, null, "\t"));
+        // console.log(JSON.stringify(this.conn, null, "\t"));
+        // console.log(c.stops.at(0).id.match(/L=(.+?)@/));
+        let r;
+
+        const url = `https://www.bahn.de/web/api/gsd/gsd_v3/?data=${encodeURIComponent(JSON.stringify(data))}`;
+        console.log("URL:", url);
+        try {
+            r = await fetch(url, {
                 headers: {
                     "accept":
                         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
@@ -62,17 +89,26 @@ export default class Ride {
                 referrerPolicy: "strict-origin-when-cross-origin",
                 body: null,
                 method: "GET",
-            },
-        );
+            });
+        } catch (e) {
+            console.log(e);
+            // console.log(r);
+            // return e.message;
+            throw new Error("Could not make HTTP Request");
+        }
 
         console.log(r.status);
         if (r.status !== 200) {
-            console.log(await r.text());
+            // console.log(await r.text());
             console.error("Error getting ride!", r.status);
+            throw new Error(`Could not get data: response not 200 (${r.status})`);
             return;
         }
 
-        const d = JSON.parse((await r.text()).split(`data-ssr="true">`)[1].split("</script>")[0]);
-        console.log(parseNuxt(d));
+        const raw = JSON.parse((await r.text()).split(`data-ssr="true">`)[1].split("</script>")[0]);
+        const parsed = parseNuxt(raw);
+        const out = parseCarts(parsed);
+        console.log(out);
+        return out;
     }
 }

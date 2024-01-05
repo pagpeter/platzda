@@ -1,9 +1,11 @@
 import { useState } from "react";
 import AutocompleteComponent from "./components/autocomplete";
 import Connection from "./components/connection";
+import DetailedConnection from "./components/detailedConnection";
 import utils from "../api-src/utils.js";
 import data from "../static/constant";
 const autocompleteCache = { ...data.prefilledAutofill };
+const rideDataCache = {};
 
 const ph1 = utils.choice(data.examples);
 const ph2 = utils.choice(data.examples);
@@ -12,6 +14,21 @@ export default function Home() {
     const [from, setFrom] = useState({ name: "" });
     const [to, setTo] = useState({ name: "" });
     const [connections, setConnections] = useState({});
+    const [chosenConnection, setChosenConnection] = useState({});
+
+    const getRideData = async (conn) => {
+        const id = `${conn.startTime}${conn.endTime}${conn.id}${conn.from}${conn.to}`;
+        if (rideDataCache[id]) return rideDataCache[id];
+        const r = await fetch("/api/ride", {
+            method: "POST",
+            body: JSON.stringify(conn),
+            headers: { "content-type": "application/json" },
+        });
+        const j = await r.json();
+        console.log(j);
+        rideDataCache[id] = j;
+        return j;
+    };
 
     const autocomplete = async (q) => {
         setConnections({});
@@ -30,10 +47,16 @@ export default function Home() {
         const r = await res.json();
 
         setConnections(r);
+        setChosenConnection({});
+    };
+
+    const choseConnection = async (conn) => {
+        setChosenConnection(conn);
+        console.log("chosenConnection:", chosenConnection, conn);
     };
 
     return (
-        <main className={`flex min-h-screen flex-col items-center justify-between `}>
+        <main className={`flex min-h-screen flex-col items-center justify-between`}>
             <div className={`m-14 bg-blue-900 p-14 rounded w-5/6 mx-auto`}>
                 <span className={`text-3xl m-3`}>📌 Ich bin in</span>
                 <AutocompleteComponent value={from} onChange={setFrom} auto={autocomplete} placeholder={ph1} />
@@ -51,7 +74,18 @@ export default function Home() {
             </div>
 
             <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 w-5/6 gap-7`}>
-                {connections?.results?.length ? connections.results.map((c) => <Connection c={c} />) : null}
+                {connections?.results?.length && !chosenConnection.id
+                    ? connections.results.map((c) => <Connection c={c} onClick={() => choseConnection(c)} />)
+                    : null}
+            </div>
+            <div className={`p-14 rounded w-5/6 mx-auto`}>
+                {chosenConnection.id ? (
+                    <DetailedConnection
+                        c={chosenConnection}
+                        getRideData={getRideData}
+                        back={() => choseConnection({})}
+                    />
+                ) : null}
             </div>
         </main>
     );
