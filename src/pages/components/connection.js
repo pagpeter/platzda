@@ -3,7 +3,7 @@ import utils from "../../api-src/utils.js";
 export default function Connection({ c, onClick }) {
     return (
         <div
-            className={`bg-green-800 hover:bg-green-700 rounded shadow-xl w-full p-5`}
+            className={`bg-teal-300 hover:bg-cyan-300 rounded shadow-lg hover:shadow-xl w-full p-5`}
             key={c?.actualStartTime + c?.actualStartTime}
             onClick={onClick}
         >

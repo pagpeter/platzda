@@ -10,3 +10,7 @@ body {
   color: #fff;
   background: #181717
 }
+
+input {
+  --tw-ring-shadow: 0 0 #000 !important;
+}
